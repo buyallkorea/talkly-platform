@@ -163,7 +163,8 @@ export async function POST(request: Request) {
             // Waiting rooms override join-before-host, so keep them disabled.
             join_before_host: true,
             jbh_time: 10,
-            mute_upon_entry: true,
+            // Let participants choose their own mute state in native Zoom controls.
+            mute_upon_entry: false,
             waiting_room: false,
             auto_recording: "none",
           },
