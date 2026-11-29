@@ -987,7 +987,7 @@ export default async function ClassroomPage({
         }
 
         /* A landscape tablet has room for the same 20/50/30 teaching layout. */
-        @media (min-width: 900px) and (max-width: 1050px) {
+        @media (min-width: 900px) and (max-width: 1050px) and (orientation: landscape) {
           .talkly-classroom { height: 100dvh; overflow: hidden; }
           .talkly-classroom-stage,
           .talkly-classroom-stage[data-material-mode="screen"][data-presenter="true"] {
@@ -1067,7 +1067,7 @@ export default async function ClassroomPage({
         }
         /* Landscape touch devices need a wider video/fallback rail than 20%.
            Zoom Component View remains unsupported in tablet browsers. */
-        @media (min-width:900px) and (pointer:coarse) {
+        @media (min-width:900px) and (pointer:coarse) and (orientation:landscape) {
           .talkly-classroom-stage {
             grid-template-columns:minmax(0,3fr) minmax(0,4.5fr) minmax(0,2.5fr);
           }
@@ -1120,6 +1120,34 @@ export default async function ClassroomPage({
           right:calc(100% - 100% * 0.8 + 6px);
         }
         @media (max-width:1050px) { .talkly-pane-resizer { display:none; } }
+        /* Phone-only navigation never changes desktop panel proportions or media. */
+        .talkly-classroom-mobile-nav { display: none; }
+        @media (max-width: 640px) {
+          .talkly-classroom-mobile-nav {
+            position: sticky; top: 0; z-index: 35;
+            display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 6px; padding: 6px 0; margin-bottom: 5px;
+            background: #090b0f;
+          }
+          .talkly-classroom-mobile-nav a {
+            display: flex; align-items: center; justify-content: center;
+            min-height: 44px; border: 1px solid #526785;
+            background: #17263e; color: #f8fafc; border-radius: 9px;
+            font-size: 13px; font-weight: 800; text-decoration: none;
+          }
+          .talkly-classroom-mobile-nav a:focus-visible {
+            outline: 3px solid #facc15; outline-offset: 1px;
+          }
+          #talkly-classroom-video, #talkly-classroom-textbook,
+          #talkly-classroom-chat { scroll-margin-top: 58px; }
+          /* The Zoom app owns video/audio after launch; avoid a tall empty rail. */
+          .talkly-classroom-video.talkly-classroom-video-external {
+            height: auto; min-height: 0;
+          }
+          .talkly-classroom-video-external > .talkly-mobile-zoom-access {
+            height: auto; min-height: 0; padding: 12px;
+          }
+        }
         /* ODP layout: one quiet header with lesson, status and elapsed time. */
         .talkly-classroom { padding:5px 8px; }
         .talkly-classroom-top {
@@ -1339,8 +1367,14 @@ export default async function ClassroomPage({
           />
         </section>
 
+        <nav className="talkly-classroom-mobile-nav" aria-label={profile.role === "teacher" ? "Classroom sections" : "강의실 빠른 이동"}>
+          <a href="#talkly-classroom-video">Zoom</a>
+          <a href="#talkly-classroom-textbook">{profile.role === "teacher" ? "Textbook" : "교재"}</a>
+          <a href="#talkly-classroom-chat">{profile.role === "teacher" ? "Chat" : "채팅"}</a>
+        </nav>
+
         <ClassroomMaterialStage sessionId={session.id} initialMode={materialMode} canControl={hostMode}>
-          <section className="talkly-classroom-panel talkly-classroom-video">
+          <section id="talkly-classroom-video" className="talkly-classroom-panel talkly-classroom-video">
             <ClassroomResponsiveZoom meetingUrl={session.meeting_url} hostMode={hostMode}>
               <ClassroomZoomFrame
                 key={`${user.id}-${profile.role}-${session.id}`}
@@ -1358,7 +1392,7 @@ export default async function ClassroomPage({
             <p className="talkly-share-guide-active">{profile.role === "teacher" ? "You are sharing through Zoom. Students see the shared screen." : "교재 공유 중"}</p>
           </section>
 
-<section className="talkly-classroom-panel talkly-classroom-textbook">
+<section id="talkly-classroom-textbook" className="talkly-classroom-panel talkly-classroom-textbook">
   <ClassroomTextbookSelectorRefresh
     sessionId={session.id}
     selectedTextbookId={session.selected_textbook_id}
