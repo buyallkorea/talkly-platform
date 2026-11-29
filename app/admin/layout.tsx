@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase-server";
 import LogoutButton from "@/components/LogoutButton";
 import AdminSidebar from "./AdminSidebar";
+import AdminOverdueClassAlert from "@/components/admin/AdminOverdueClassAlert";
 
 type AdminLayoutProps = {
   children: React.ReactNode;
@@ -71,6 +72,7 @@ export default async function AdminLayout({
           </div>
         </header>
 
+        <AdminOverdueClassAlert />
         <main className="talkly-admin-content">
           {children}
         </main>

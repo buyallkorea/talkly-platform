@@ -32,6 +32,10 @@ const menuGroups: MenuGroup[] = [
         label: "실시간 수업 현황",
         href: "/admin/live-classes",
       },
+      {
+        label: "종료 확인 필요",
+        href: "/admin/overdue-classes",
+      },
     ],
   },
   {
