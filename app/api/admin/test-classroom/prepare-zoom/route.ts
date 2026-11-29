@@ -36,7 +36,7 @@ export async function POST(request: Request) {
     if (!session || !session.is_test || session.ended_at ||
         !["scheduled", "in_progress"].includes(session.status) ||
         session.meeting_provider !== "zoom" ||
-        !/^\\d{9,14}$/.test(String(session.meeting_id || ""))) {
+        !/^\d{9,14}$/.test(String(session.meeting_id || ""))) {
       return NextResponse.json({ error: "Meeting unavailable" }, { status: 400 });
     }
     const { data: enrollment } = await db.from("enrollments").select("is_test").eq("id",session.enrollment_id).maybeSingle();
