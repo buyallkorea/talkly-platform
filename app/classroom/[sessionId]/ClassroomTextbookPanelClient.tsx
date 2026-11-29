@@ -908,6 +908,12 @@ if (
 
         }
 
+        /* Keep the existing wide-desktop textbook toolbar exactly as before. */
+        .talkly-textbook-fit-viewport { display: none; }
+        @media (max-width: 1050px), (pointer: coarse) {
+          .talkly-textbook-fit-viewport { display: inline-flex; }
+        }
+
         @media (max-width: 900px) {
 
           .talkly-textbook-shell {
@@ -1472,6 +1478,7 @@ if (
 
           <button
             type="button"
+            className="talkly-textbook-fit-viewport"
             onClick={fitPageToViewport}
             aria-label={viewerRole === "teacher" ? "Fit page to screen" : "교재 화면에 맞춤"}
             title={viewerRole === "teacher" ? "Fit entire textbook page without changing default zoom" : "교재 한 페이지를 현재 화면 안에 맞춥니다"}
