@@ -60,9 +60,9 @@ export async function POST(request: Request) {
     const headers = { Authorization: `Bearer ${token}`, "Content-Type": "application/json" };
     const currentResponse = await fetch(meetingUrl, { headers, cache: "no-store" });
     if (!currentResponse.ok) return NextResponse.json({ error: "Zoom meeting not found or cannot be read" }, { status: 502 });
-    const current = await currentResponse.json() as { settings?: { join_before_host?: boolean; waiting_room?: boolean; jbh_time?: number } };
+    const current = await currentResponse.json() as { settings?: { join_before_host?: boolean; waiting_room?: boolean; jbh_time?: number; mute_upon_entry?: boolean } };
     if (current.settings?.join_before_host === true && current.settings?.waiting_room === false &&
-        current.settings?.jbh_time === 10) {
+        current.settings?.jbh_time === 10 && current.settings?.mute_upon_entry === false) {
       return NextResponse.json({ success: true, updated: false });
     }
     // Do not change an active class: this endpoint only upgrades a scheduled
@@ -72,7 +72,7 @@ export async function POST(request: Request) {
     }
     const patch = await fetch(meetingUrl, {
       method: "PATCH", headers, cache: "no-store",
-      body: JSON.stringify({ settings: { join_before_host: true, jbh_time: 10, waiting_room: false } }),
+      body: JSON.stringify({ settings: { join_before_host: true, jbh_time: 10, waiting_room: false, mute_upon_entry: false } }),
     });
     if (!patch.ok) {
       console.error("[TALKLY] Zoom test prejoin update failed", patch.status);
@@ -80,8 +80,8 @@ export async function POST(request: Request) {
     }
     const verify = await fetch(meetingUrl, { headers, cache: "no-store" });
     if (!verify.ok) return NextResponse.json({ error: "Zoom settings could not be verified" }, { status: 502 });
-    const updated = await verify.json() as { settings?: { join_before_host?: boolean; waiting_room?: boolean } };
-    if (updated.settings?.join_before_host !== true || updated.settings?.waiting_room !== false) {
+    const updated = await verify.json() as { settings?: { join_before_host?: boolean; waiting_room?: boolean; mute_upon_entry?: boolean } };
+    if (updated.settings?.join_before_host !== true || updated.settings?.waiting_room !== false || updated.settings?.mute_upon_entry !== false) {
       return NextResponse.json({ error: "Zoom account settings prevent early join" }, { status: 409 });
     }
     return NextResponse.json({ success: true, updated: true });
