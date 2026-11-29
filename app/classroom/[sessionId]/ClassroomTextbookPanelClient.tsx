@@ -464,6 +464,28 @@ export default function ClassroomTextbookPanelClient({
 
   }
 
+  // An opt-in fit action: keep the existing 100%-reset Fit button and
+  // the mobile 120% default unchanged until the learner chooses this.
+  function fitPageToViewport() {
+    const viewport = viewportRef.current;
+    const image = viewport?.querySelector<HTMLImageElement>("img");
+    if (!viewport || !image?.naturalWidth || !image.naturalHeight) return;
+
+    const style = window.getComputedStyle(viewport);
+    const innerWidth = viewport.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+    const innerHeight = viewport.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
+    if (innerWidth <= 0 || innerHeight <= 0) return;
+
+    // Preserve original image aspect ratio and the percentage-based hotspot positions.
+    const percent = Math.max(5, Math.min(100, Math.floor(
+      (innerHeight * image.naturalWidth / (innerWidth * image.naturalHeight)) * 100
+    )));
+    setZoom(percent);
+    requestAnimationFrame(() => {
+      viewport.scrollTo({ top: 0, left: 0 });
+    });
+  }
+
   function fitToScreen() {
 
     setZoom(100);
@@ -1446,6 +1468,16 @@ if (
 
             Fit
 
+          </button>
+
+          <button
+            type="button"
+            onClick={fitPageToViewport}
+            aria-label={viewerRole === "teacher" ? "Fit page to screen" : "교재 화면에 맞춤"}
+            title={viewerRole === "teacher" ? "Fit entire textbook page without changing default zoom" : "교재 한 페이지를 현재 화면 안에 맞춥니다"}
+            style={toolButton}
+          >
+            {viewerRole === "teacher" ? "Fit screen" : "화면에 맞춤"}
           </button>
 
         </div>
