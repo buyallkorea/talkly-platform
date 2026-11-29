@@ -1329,6 +1329,37 @@ export default async function ClassroomPage({
         .talkly-classroom-stage[data-material-mode="screen"][data-presenter="false"][data-sharing="true"] > .talkly-classroom-textbook {
           display:none!important;
         }
+
+        /* Large portrait tablets can be wider than 1050 CSS pixels.
+           Scope the stacked layout to touch-only portrait screens; fine
+           pointer desktops and all wide-landscape layouts remain unchanged. */
+        @media (orientation: portrait) and (pointer: coarse) and (min-width: 1051px) and (max-width: 1400px) {
+          .talkly-classroom { height: auto; min-height: 100dvh; overflow: auto; }
+          .talkly-classroom-stage,
+          .talkly-classroom-stage[data-material-mode="screen"][data-presenter="true"] {
+            grid-template-columns: minmax(0, 1fr);
+            gap: 9px; flex: none; overflow: visible;
+          }
+          .talkly-classroom-stage > .talkly-classroom-video,
+          .talkly-classroom-stage[data-material-mode="screen"] > .talkly-classroom-video,
+          .talkly-classroom-stage[data-material-mode="screen"][data-presenter="true"] > .talkly-classroom-video,
+          .talkly-classroom-stage[data-material-mode="screen"][data-presenter="false"][data-sharing="true"] > .talkly-classroom-video {
+            grid-column: 1 !important; grid-row: auto !important;
+            height: 62dvh; min-height: 430px;
+          }
+          .talkly-classroom-stage > .talkly-classroom-textbook,
+          .talkly-classroom-stage[data-material-mode="screen"] > .talkly-classroom-textbook {
+            grid-column: 1 !important; grid-row: auto !important;
+            height: 65dvh; min-height: 430px;
+          }
+          .talkly-classroom-stage > .talkly-chat,
+          .talkly-classroom-stage[data-material-mode="screen"] > .talkly-chat {
+            grid-column: 1 !important; grid-row: auto !important;
+            height: 320px; min-height: 0;
+          }
+          .talkly-classroom-stage > .talkly-classroom-screen-guide { display: none !important; }
+          .talkly-pane-resizer, .talkly-pane-reset { display: none; }
+        }
       `}</style>
 
       <main className="talkly-classroom" lang={profile.role === "teacher" ? "en" : "ko"}>
