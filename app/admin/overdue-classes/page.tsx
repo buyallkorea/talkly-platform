@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/server-user";
 import { createClient } from "@/lib/supabase-server";
 import { createAdminClient } from "@/lib/supabase-admin";
+import AdminOverdueClassClose from "@/components/admin/AdminOverdueClassClose";
 
 export const metadata = { title: "종료 누락 수업 | TALKLY 관리자", robots: { index: false } };
 export const dynamic = "force-dynamic";
@@ -39,7 +40,7 @@ export default async function AdminOverdueClassesPage() {
       <p style={{ color: "#475569", lineHeight: 1.7, marginBottom: 16 }}>
         예정 종료시간보다 30분 이상 지났지만 여전히 진행 중으로 기록된 수업입니다.
         5분 간격으로 자동 감지하여 관리자에게 알리며 수업을 임의 종료하지 않습니다.
-        수업 인정·보강·정상 완료 여부는 실제 수업 기록을 확인한 뒤 결정해주세요.
+        테스트 수업은 개별적으로 기록상 종료할 수 있습니다. 정규 수업은 출석·실제 종료시각과 처리 근거를 확인한 후 완료로 종료하세요. 자동 종료나 일괄 처리는 하지 않습니다.
       </p>
       <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginBottom: 18 }}>
         <Link href="/admin/live-classes" style={{ color: "#1d4ed8", fontWeight: 700 }}>실시간 수업 현황</Link>
@@ -64,8 +65,9 @@ export default async function AdminOverdueClassesPage() {
                 시작 기록: {session.started_at ? seoul(session.started_at) : "-"} / 예정 종료: {seoul(session.scheduled_end)}
               </div>
               <div style={{ fontSize: 13, color: "#475569" }}>
-                먼저 출석·실제 참여시간과 교재 진행 여부를 확인하고 적절한 상태로 정리하세요.
+                실제 참여 여부와 수업 기록을 확인해주세요. 종료 후 해당 수업은 더 이상 이 목록에 표시되지 않습니다.
               </div>
+              <AdminOverdueClassClose sessionId={session.id} isTest={session.is_test} scheduledEnd={session.scheduled_end} />
             </article>
           ))}
         </div>
