@@ -38,10 +38,13 @@ export default function AdminOverdueClassAlert() {
     const interval = window.setInterval(() => { void refresh(); }, 30_000);
     const onVisibilityChange = () => { if (document.visibilityState === "visible") void refresh(); };
     document.addEventListener("visibilitychange", onVisibilityChange);
+    const onOverdueUpdated = () => { void refresh(); };
+    window.addEventListener("talkly-overdue-classes-updated", onOverdueUpdated);
     return () => {
       mounted = false;
       window.clearInterval(interval);
       document.removeEventListener("visibilitychange", onVisibilityChange);
+      window.removeEventListener("talkly-overdue-classes-updated", onOverdueUpdated);
     };
   }, []);
 
