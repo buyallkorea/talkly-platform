@@ -1123,11 +1123,14 @@ export default async function ClassroomPage({
         /* Phone-only navigation never changes desktop panel proportions or media. */
         .talkly-classroom-mobile-nav { display: none; }
         @media (max-width: 640px) {
+          .talkly-classroom { padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
           .talkly-classroom-mobile-nav {
-            position: sticky; top: 0; z-index: 35;
+            position: fixed; bottom: max(6px, env(safe-area-inset-bottom));
+            left: 8px; right: 8px; z-index: 35;
             display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 6px; padding: 6px 0; margin-bottom: 5px;
-            background: #090b0f;
+            gap: 6px; padding: 6px;
+            border: 1px solid #475569; border-radius: 12px;
+            background: #090b0f; box-shadow: 0 4px 24px rgba(0,0,0,.5);
           }
           .talkly-classroom-mobile-nav a {
             display: flex; align-items: center; justify-content: center;
@@ -1141,8 +1144,8 @@ export default async function ClassroomPage({
           #talkly-classroom-video, #talkly-classroom-textbook,
           #talkly-classroom-chat { scroll-margin-top: 58px; }
           /* The Zoom app owns video/audio after launch; avoid a tall empty rail. */
-          .talkly-classroom-video.talkly-classroom-video-external {
-            height: auto; min-height: 0;
+          .talkly-classroom-stage > .talkly-classroom-video.talkly-classroom-video-external {
+            height: auto !important; min-height: 0 !important;
           }
           .talkly-classroom-video-external > .talkly-mobile-zoom-access {
             height: auto; min-height: 0; padding: 12px;
