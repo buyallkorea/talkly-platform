@@ -949,7 +949,7 @@ export default async function ClassroomPage({
         @media (max-width: 1050px) {
           .talkly-classroom { height: auto; min-height: 100dvh; overflow: auto; padding: 6px 8px; }
           .talkly-classroom-stage { grid-template-columns: minmax(0, 1fr); gap: 9px; overflow: visible; flex: none; }
-          .talkly-classroom-video { height: 62dvh; min-height: 430px; grid-column: 1 / -1; }
+          .talkly-classroom-video { height: 62dvh !important; min-height: 430px; grid-column: 1 / -1; }
           .talkly-classroom-textbook { height: 65dvh; min-height: 430px; grid-column: 1 / -1; }
           .talkly-classroom-stage > .talkly-chat { grid-column: 1 / -1; height: 320px; }
           .talkly-classroom-top { flex-wrap: wrap; gap: 8px; }
@@ -1348,14 +1348,18 @@ export default async function ClassroomPage({
             height: 62dvh; min-height: 430px;
           }
           .talkly-classroom-stage > .talkly-classroom-textbook,
-          .talkly-classroom-stage[data-material-mode="screen"] > .talkly-classroom-textbook {
+          .talkly-classroom-stage[data-material-mode="screen"] > .talkly-classroom-textbook,
+          .talkly-classroom-stage[data-material-mode="screen"][data-presenter="true"] > .talkly-classroom-textbook,
+          .talkly-classroom-stage[data-material-mode="screen"][data-presenter="false"] > .talkly-classroom-textbook {
             grid-column: 1 !important; grid-row: auto !important;
-            height: 65dvh; min-height: 430px;
+            height: 65dvh !important; min-height: 430px;
           }
           .talkly-classroom-stage > .talkly-chat,
-          .talkly-classroom-stage[data-material-mode="screen"] > .talkly-chat {
+          .talkly-classroom-stage[data-material-mode="screen"] > .talkly-chat,
+          .talkly-classroom-stage[data-material-mode="screen"][data-presenter="true"] > .talkly-chat,
+          .talkly-classroom-stage[data-material-mode="screen"][data-presenter="false"] > .talkly-chat {
             grid-column: 1 !important; grid-row: auto !important;
-            height: 320px; min-height: 0;
+            height: 320px !important; min-height: 0;
           }
           .talkly-classroom-stage > .talkly-classroom-screen-guide { display: none !important; }
           .talkly-pane-resizer, .talkly-pane-reset { display: none; }
