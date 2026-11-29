@@ -949,7 +949,7 @@ export default async function ClassroomPage({
         @media (max-width: 1050px) {
           .talkly-classroom { height: auto; min-height: 100dvh; overflow: auto; padding: 6px 8px; }
           .talkly-classroom-stage { grid-template-columns: minmax(0, 1fr); gap: 9px; overflow: visible; flex: none; }
-          .talkly-classroom-video { height: 62dvh; min-height: 430px; grid-column: 1 / -1; }
+          .talkly-classroom-video { height: 62dvh !important; min-height: 430px; grid-column: 1 / -1; }
           .talkly-classroom-textbook { height: 65dvh; min-height: 430px; grid-column: 1 / -1; }
           .talkly-classroom-stage > .talkly-chat { grid-column: 1 / -1; height: 320px; }
           .talkly-classroom-top { flex-wrap: wrap; gap: 8px; }
@@ -987,7 +987,7 @@ export default async function ClassroomPage({
         }
 
         /* A landscape tablet has room for the same 20/50/30 teaching layout. */
-        @media (min-width: 900px) and (max-width: 1050px) {
+        @media (min-width: 900px) and (max-width: 1050px) and (orientation: landscape) {
           .talkly-classroom { height: 100dvh; overflow: hidden; }
           .talkly-classroom-stage,
           .talkly-classroom-stage[data-material-mode="screen"][data-presenter="true"] {
@@ -1067,7 +1067,7 @@ export default async function ClassroomPage({
         }
         /* Landscape touch devices need a wider video/fallback rail than 20%.
            Zoom Component View remains unsupported in tablet browsers. */
-        @media (min-width:900px) and (pointer:coarse) {
+        @media (min-width:900px) and (pointer:coarse) and (orientation:landscape) {
           .talkly-classroom-stage {
             grid-template-columns:minmax(0,3fr) minmax(0,4.5fr) minmax(0,2.5fr);
           }
@@ -1120,6 +1120,37 @@ export default async function ClassroomPage({
           right:calc(100% - 100% * 0.8 + 6px);
         }
         @media (max-width:1050px) { .talkly-pane-resizer { display:none; } }
+        /* Phone-only navigation never changes desktop panel proportions or media. */
+        .talkly-classroom-mobile-nav { display: none; }
+        @media (max-width: 640px) {
+          .talkly-classroom { padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
+          .talkly-classroom-mobile-nav {
+            position: fixed; bottom: max(6px, env(safe-area-inset-bottom));
+            left: 8px; right: 8px; z-index: 35;
+            display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 6px; padding: 6px;
+            border: 1px solid #475569; border-radius: 12px;
+            background: #090b0f; box-shadow: 0 4px 24px rgba(0,0,0,.5);
+          }
+          .talkly-classroom-mobile-nav a {
+            display: flex; align-items: center; justify-content: center;
+            min-height: 44px; border: 1px solid #526785;
+            background: #17263e; color: #f8fafc; border-radius: 9px;
+            font-size: 13px; font-weight: 800; text-decoration: none;
+          }
+          .talkly-classroom-mobile-nav a:focus-visible {
+            outline: 3px solid #facc15; outline-offset: 1px;
+          }
+          #talkly-classroom-video, #talkly-classroom-textbook,
+          #talkly-classroom-chat { scroll-margin-top: 58px; }
+          /* The Zoom app owns video/audio after launch; avoid a tall empty rail. */
+          .talkly-classroom-stage > .talkly-classroom-video.talkly-classroom-video-external {
+            height: auto !important; min-height: 0 !important;
+          }
+          .talkly-classroom-video-external > .talkly-mobile-zoom-access {
+            height: auto; min-height: 0; padding: 12px;
+          }
+        }
         /* ODP layout: one quiet header with lesson, status and elapsed time. */
         .talkly-classroom { padding:5px 8px; }
         .talkly-classroom-top {
@@ -1298,6 +1329,41 @@ export default async function ClassroomPage({
         .talkly-classroom-stage[data-material-mode="screen"][data-presenter="false"][data-sharing="true"] > .talkly-classroom-textbook {
           display:none!important;
         }
+
+        /* Large portrait tablets can be wider than 1050 CSS pixels.
+           Scope the stacked layout to touch-only portrait screens; fine
+           pointer desktops and all wide-landscape layouts remain unchanged. */
+        @media (orientation: portrait) and (pointer: coarse) and (min-width: 1051px) and (max-width: 1400px) {
+          .talkly-classroom { height: auto; min-height: 100dvh; overflow: auto; }
+          .talkly-classroom-stage,
+          .talkly-classroom-stage[data-material-mode="screen"][data-presenter="true"] {
+            grid-template-columns: minmax(0, 1fr);
+            gap: 9px; flex: none; overflow: visible;
+          }
+          .talkly-classroom-stage > .talkly-classroom-video,
+          .talkly-classroom-stage[data-material-mode="screen"] > .talkly-classroom-video,
+          .talkly-classroom-stage[data-material-mode="screen"][data-presenter="true"] > .talkly-classroom-video,
+          .talkly-classroom-stage[data-material-mode="screen"][data-presenter="false"][data-sharing="true"] > .talkly-classroom-video {
+            grid-column: 1 !important; grid-row: auto !important;
+            height: 62dvh; min-height: 430px;
+          }
+          .talkly-classroom-stage > .talkly-classroom-textbook,
+          .talkly-classroom-stage[data-material-mode="screen"] > .talkly-classroom-textbook,
+          .talkly-classroom-stage[data-material-mode="screen"][data-presenter="true"] > .talkly-classroom-textbook,
+          .talkly-classroom-stage[data-material-mode="screen"][data-presenter="false"] > .talkly-classroom-textbook {
+            grid-column: 1 !important; grid-row: auto !important;
+            height: 65dvh !important; min-height: 430px;
+          }
+          .talkly-classroom-stage > .talkly-chat,
+          .talkly-classroom-stage[data-material-mode="screen"] > .talkly-chat,
+          .talkly-classroom-stage[data-material-mode="screen"][data-presenter="true"] > .talkly-chat,
+          .talkly-classroom-stage[data-material-mode="screen"][data-presenter="false"] > .talkly-chat {
+            grid-column: 1 !important; grid-row: auto !important;
+            height: 320px !important; min-height: 0;
+          }
+          .talkly-classroom-stage > .talkly-classroom-screen-guide { display: none !important; }
+          .talkly-pane-resizer, .talkly-pane-reset { display: none; }
+        }
       `}</style>
 
       <main className="talkly-classroom" lang={profile.role === "teacher" ? "en" : "ko"}>
@@ -1339,8 +1405,14 @@ export default async function ClassroomPage({
           />
         </section>
 
+        <nav className="talkly-classroom-mobile-nav" aria-label={profile.role === "teacher" ? "Classroom sections" : "강의실 빠른 이동"}>
+          <a href="#talkly-classroom-video">Zoom</a>
+          <a href="#talkly-classroom-textbook">{profile.role === "teacher" ? "Textbook" : "교재"}</a>
+          <a href="#talkly-classroom-chat">{profile.role === "teacher" ? "Chat" : "채팅"}</a>
+        </nav>
+
         <ClassroomMaterialStage sessionId={session.id} initialMode={materialMode} canControl={hostMode}>
-          <section className="talkly-classroom-panel talkly-classroom-video">
+          <section id="talkly-classroom-video" className="talkly-classroom-panel talkly-classroom-video">
             <ClassroomResponsiveZoom meetingUrl={session.meeting_url} hostMode={hostMode}>
               <ClassroomZoomFrame
                 key={`${user.id}-${profile.role}-${session.id}`}
@@ -1358,7 +1430,7 @@ export default async function ClassroomPage({
             <p className="talkly-share-guide-active">{profile.role === "teacher" ? "You are sharing through Zoom. Students see the shared screen." : "교재 공유 중"}</p>
           </section>
 
-<section className="talkly-classroom-panel talkly-classroom-textbook">
+<section id="talkly-classroom-textbook" className="talkly-classroom-panel talkly-classroom-textbook">
   <ClassroomTextbookSelectorRefresh
     sessionId={session.id}
     selectedTextbookId={session.selected_textbook_id}

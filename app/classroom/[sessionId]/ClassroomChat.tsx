@@ -302,7 +302,7 @@ export default function ClassroomChat({
         .talkly-chat-send:disabled { opacity: .65; }
       `}</style>
 
-      <section className="talkly-chat">
+      <section id="talkly-classroom-chat" className="talkly-chat">
         <div className="talkly-chat-head">
           <strong>{ui("채팅")}</strong>
         </div>
