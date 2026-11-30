@@ -11,4 +11,6 @@ create table if not exists public.teams_trial_rooms (
 
 alter table public.teams_trial_rooms enable row level security;
 revoke all on table public.teams_trial_rooms from public, anon, authenticated;
+-- Supabase SQL-created tables are not always auto-granted to service_role.
+grant select, insert, update, delete on table public.teams_trial_rooms to service_role;
 comment on table public.teams_trial_rooms is 'Admin-only isolated Microsoft Teams ACS trial meeting links for test-class sessions';
