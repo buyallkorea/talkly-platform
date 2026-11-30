@@ -12,6 +12,9 @@
     "test:regression": "node --test tests/*.test.cjs"
   },
   "dependencies": {
+    "@azure/communication-calling": "2.0.0",
+    "@azure/communication-common": "2.5.0",
+    "@azure/communication-identity": "2.0.0",
     "@napi-rs/canvas": "^1.0.9",
     "@supabase/ssr": "^0.12.4",
     "@supabase/supabase-js": "^2.111.0",
