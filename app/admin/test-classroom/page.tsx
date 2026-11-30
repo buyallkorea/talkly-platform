@@ -89,6 +89,12 @@ export default function TestClassroomPage() {
         생성된 수업은 테스트 데이터로 표시됩니다.
       </p>
 
+      <p style={{ margin: "0 0 20px" }}>
+        <Link href="/admin/teams-trial" style={{ color: "#2563eb", fontWeight: 800 }}>
+          Microsoft Teams 시험용 강의실 설정 →
+        </Link>
+      </p>
+
       <form
         onSubmit={handleSubmit}
         style={{
