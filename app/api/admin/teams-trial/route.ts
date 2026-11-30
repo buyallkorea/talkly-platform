@@ -39,10 +39,10 @@ export async function POST(request: Request) {
   const sessionId = Number(payload.sessionId);
   const admin = createAdminClient();
   const { data: session, error: sessionError } = await admin.from("class_sessions")
-    .select("id,enrollment_id,is_test,status,ended_at")
+    .select("id,enrollment_id,is_test,status,ended_at,scheduled_end")
     .eq("id", sessionId).maybeSingle();
   if (sessionError || session?.is_test !== true || session.ended_at ||
-      !["scheduled", "in_progress"].includes(session.status)) {
+      !["scheduled", "in_progress"].includes(session.status) ||\n      Date.parse(session.scheduled_end) <= Date.now() - 30 * 60_000) {
     return NextResponse.json({ error: "시작 전 또는 진행 중인 테스트 수업만 선택할 수 있습니다." }, { status: 409 });
   }
   const { data: enrollment } = await admin.from("enrollments")
