@@ -18,7 +18,7 @@ export default async function TeamsTrialSetupPage() {
   const { data: sessions, error } = await admin.from("class_sessions")
     .select("id,scheduled_start,status,is_test,selected_textbook_id,enrollment_id")
     .eq("is_test", true).in("status", ["scheduled","in_progress"])
-    .is("ended_at", null).order("scheduled_start", { ascending: false }).limit(60);
+    .is("ended_at", null)\n    .gt("scheduled_end", new Date(Date.now() - 30 * 60_000).toISOString())\n    .order("scheduled_start", { ascending: false }).limit(60);
   if (error) throw new Error("시험 수업 조회에 실패했습니다.");
 
   const { data: rooms, error: roomError } = await admin.from("teams_trial_rooms")
