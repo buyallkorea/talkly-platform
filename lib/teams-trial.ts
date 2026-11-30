@@ -28,10 +28,10 @@ export async function getTeamsTrialAccess(sessionId: number) {
 
   const admin = createAdminClient();
   const { data: session, error: sessionError } = await admin.from("class_sessions")
-    .select("id,enrollment_id,is_test,status,ended_at,started_at,teacher_user_id,selected_textbook_id,lesson_number")
+    .select("id,enrollment_id,is_test,status,ended_at,started_at,teacher_user_id,selected_textbook_id,lesson_number,scheduled_end")
     .eq("id", sessionId).maybeSingle();
   if (sessionError || session?.is_test !== true ||
-      !["scheduled", "in_progress"].includes(session.status) || session.ended_at) return null;
+      !["scheduled", "in_progress"].includes(session.status) || session.ended_at ||\n      Date.parse(session.scheduled_end) <= Date.now() - 30 * 60_000) return null;
   const { data: enrollment, error: enrollmentError } = await admin.from("enrollments")
     .select("id,is_test,teacher_user_id").eq("id", session.enrollment_id).maybeSingle();
   if (enrollmentError || enrollment?.is_test !== true) return null;
