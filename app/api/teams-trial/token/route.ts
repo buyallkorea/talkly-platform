@@ -30,7 +30,7 @@ export async function POST(request: Request) {
   if (roomError || !room) {
     return NextResponse.json({ error: "Teams 시험 회의가 아직 설정되지 않았습니다." }, { status: 409 });
   }
-  const connectionString = process.env.AZURE_COMMUNICATION_SERVICES_CONNECTION_STRING;
+  const connectionString = process.env.AZURE_COMMUNICATION_SERVICES_CONNECTION_STRING?.trim();
   if (!connectionString) {
     return NextResponse.json({
       error: "Azure ACS 리소스 연결정보가 아직 등록되지 않았습니다. Teams 앱 입장만 사용할 수 있습니다.",
@@ -43,7 +43,10 @@ export async function POST(request: Request) {
       headers: { "Cache-Control": "private, no-store" },
     });
   } catch (error) {
-    console.error("[TALKLY] Azure ACS test identity issuance failed", error);
+    const failure = error as { code?: string; statusCode?: number } | null;
+    console.error("[TALKLY] Azure ACS test identity issuance failed", {
+      code: failure?.code, status: failure?.statusCode,
+    });
     return NextResponse.json({ error: "ACS 연결 토큰 발급에 실패했습니다. Azure 리소스 및 권한을 확인해주세요." }, { status: 502 });
   }
 }
