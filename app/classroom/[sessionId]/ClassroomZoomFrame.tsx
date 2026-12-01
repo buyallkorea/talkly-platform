@@ -37,7 +37,12 @@ export default function ClassroomZoomFrame({ sessionId, testStudentMode }: { ses
       const target = currentFrame.contentWindow;
       const origin = window.location.origin;
       if (split && stage) {
-        const cameraPixels = Number.parseFloat(window.getComputedStyle(stage).gridTemplateColumns);
+        const columns = window.getComputedStyle(stage).gridTemplateColumns.trim().split(/\s+/);
+        const cameraPercent = Number(stage.getAttribute("data-camera-percent"));
+        // Portrait tablets can stack the classroom in one grid column while
+        // the Zoom frame still has room for its internal camera/share split.
+        const cameraPixels = columns.length > 1 ? Number.parseFloat(columns[0])
+          : stage.getBoundingClientRect().width * cameraPercent / 100;
         if (Number.isFinite(cameraPixels) && cameraPixels > 0) {
           target?.postMessage({ type: "talkly-zoom-camera-width", sessionId, pixels: cameraPixels }, origin);
         }
