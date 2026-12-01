@@ -68,7 +68,8 @@ export default async function TeamsTrialClassroom({ params, searchParams }: Prop
       <div style={{ minWidth: 0, height: "min(75dvh, 760px)", minHeight: 420 }}>
         {teacher || testStudent
           ? <TeamsTrialVideo sessionId={sessionId} meetingLink={room.meeting_url}
-              displayName={displayName} hostMode={teacher}/>
+              displayName={displayName} hostMode={teacher}
+              acsConfigured={Boolean(process.env.AZURE_COMMUNICATION_SERVICES_CONNECTION_STRING?.trim())}/>
           : <div style={{ height: "100%", padding: 22, borderRadius: 12, background: "#101827",
               display: "grid", alignContent: "center", gap: 12, textAlign: "center" }}>
               <strong>Teams 영상 · 관리자 참관</strong>

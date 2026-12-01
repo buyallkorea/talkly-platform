@@ -48,3 +48,25 @@ test("Teams trial room storage has RLS and no authenticated access", () => {
   assert.match(sql, /revoke all on table public\.teams_trial_rooms from public, anon, authenticated/);
   assert.match(file("app/admin/test-classroom/page.tsx"), /href="\/admin\/teams-trial"/);
 });
+
+test("Teams trial cancellation invalidates connection attempts and disposes the SDK before rejoining", () => {
+  const code = file("components/teams-trial/TeamsTrialVideo.tsx");
+  const join = code.slice(code.indexOf("async function join()"), code.indexOf("async function toggleMic()"));
+  assert.match(join, /signal: abort\.signal/);
+  assert.match(join, /createCallAgent[\s\S]*?if \(abort\.signal\.aborted\) return;[\s\S]*?agent\.join/);
+  assert.match(join, /finally \{[\s\S]*?client\.dispose\(\)/);
+  assert.match(code, /pendingJoin\.current\?\.abort\(\)/);
+  assert.match(code, /setState\("disconnecting"\)[\s\S]*?await session\.client\.dispose\(\)[\s\S]*?setState\("idle"\)/);
+});
+
+test("Teams trial prioritizes incoming shares and follows browser and SDK media state", () => {
+  const code = file("components/teams-trial/TeamsTrialVideo.tsx");
+  const room = file("app/classroom/[sessionId]/teams-trial/page.tsx");
+  assert.match(code, /mediaStreamType === "ScreenSharing"\)[\s\S]*?mediaStreamType === "Video"/);
+  assert.match(code, /getDisplayMedia/);
+  assert.match(code, /call\.on\("isScreenSharingOnChanged", updateMedia\)/);
+  assert.match(code, /call\.on\("isMutedChanged", updateMedia\)/);
+  assert.match(code, /disabled=\{!acsConfigured\}/);
+  assert.match(room, /@media \(max-width: 1100px\)/);
+  assert.match(room, /@media \(max-width: 700px\)/);
+});
