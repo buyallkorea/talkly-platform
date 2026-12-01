@@ -34,7 +34,7 @@ test("Zoom connection error recovery remains accessible, while teacher end actio
   const controls = read("app/classroom/[sessionId]/ClassSessionControls.tsx");
   const embed = read("app/classroom/[sessionId]/ClassroomZoomEmbed.tsx");
   const action = read("lib/zoom-ui-controls.ts");
-  assert.match(controls, /ui\("수업 끝내기"\)/);
+  assert.match(controls, /"End Class"/);
   assert.match(embed, /reconnectClassroom/);
   assert.match(embed, /컴퓨터 오디오/);
   assert.match(action, /turn on/);

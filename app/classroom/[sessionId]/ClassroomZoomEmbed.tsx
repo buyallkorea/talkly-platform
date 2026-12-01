@@ -31,8 +31,8 @@ declare global {
         }) => Promise<unknown>;
         updateVideoOptions?: (options: Record<string, unknown>) => void;
         leaveMeeting?: () => Promise<unknown>;
-        on?: (event: string, listener: (payload: { action?: string }) => void) => void;
-        off?: (event: string, listener: (payload: { action?: string }) => void) => void;
+        on?: (event: string, listener: (payload: { action?: string; userId?: number }) => void) => void;
+        off?: (event: string, listener: (payload: { action?: string; userId?: number }) => void) => void;
         getAttendeeslist?: () => ZoomAudioUser[];
         getCurrentUser?: () => ZoomAudioUser | null;
         setViewType?: (view: "gallery") => unknown;
@@ -217,8 +217,10 @@ export default function ClassroomZoomEmbed({
   const [split, setSplit] = useState(false);
   const splitRef = useRef(false);
   const cameraColumnPixelsRef = useRef<number | null>(null);
+  const lastVideoSize = useRef<{ width: number; height: number } | null>(null);
   const [receiving, setReceiving] = useState(false);
   const [sharing, setSharing] = useState(false);
+  const [presenting, setPresenting] = useState(false);
   const [audioState, setAudioState] = useState("unknown");
   const [peerAudio, setPeerAudio] = useState("");
   const [cameraOn, setCameraOn] = useState<boolean | null>(null);
@@ -265,19 +267,29 @@ export default function ClassroomZoomEmbed({
   }, [screen, sessionId]);
 
   const measureVideo = useCallback(() => {
-    const root = rootRef.current;
-    const width = root?.parentElement?.clientWidth || root?.clientWidth || 420;
-    const height = root?.parentElement?.clientHeight || root?.clientHeight || 430;
-    const size = zoomLayoutSize(width, height, splitRef.current);
-    const cameraWidth = cameraColumnPixelsRef.current == null
-      ? Math.min(320, Math.max(160, width * .275))
-      : Math.max(40, Math.min(cameraColumnPixelsRef.current, width - 40));
-    root?.style?.setProperty("--zoom-content-height", `${size.height}px`);
-    root?.style?.setProperty("--video-column", `${cameraWidth}px`);
-    root?.parentElement?.style.setProperty("--video-column", `${cameraWidth}px`);
-    root?.closest<HTMLElement>(".talkly-zoom-shell")?.style.setProperty("--video-column", `${cameraWidth}px`);
-    return size;
+    const body = rootRef.current?.parentElement;
+    const width = body?.clientWidth || 420;
+    const height = body?.clientHeight || 430;
+    const stackedShare = splitRef.current && width <= 640;
+    const cameraWidth = !splitRef.current || stackedShare ? width
+      : Math.max(40, Math.min(cameraColumnPixelsRef.current ?? width * .275, width - 40));
+    const size = zoomLayoutSize(cameraWidth, stackedShare ? 240 : height);
+    body?.style.setProperty("--zoom-layout-width", `${size.layoutWidth}px`);
+    body?.style.setProperty("--zoom-layout-height", `${size.layoutHeight}px`);
+    body?.style.setProperty("--zoom-fit-scale", String(size.scale));
+    body?.style.setProperty("--zoom-content-height", `${Math.max(180, height - 96)}px`);
+    body?.style.setProperty("--video-column", `${cameraWidth}px`);
+    return { width: size.width, height: size.height };
   }, []);
+
+  const resizeVideo = useCallback(() => {
+    const size = measureVideo();
+    const previous = lastVideoSize.current;
+    if (!joinedRef.current || (previous?.width === size.width && previous.height === size.height)) return;
+    clientRef.current?.updateVideoOptions?.({ viewSizes: { default: size, ribbon: size } });
+    lastVideoSize.current = size;
+  }, [measureVideo]);
+
   useEffect(() => {
     const root = rootRef.current;
     if (!root) return;
@@ -295,20 +307,18 @@ export default function ClassroomZoomEmbed({
       if (event.data.type === "talkly-zoom-camera-width") {
         if (typeof event.data.pixels !== "number" || !Number.isFinite(event.data.pixels)) return;
         cameraColumnPixelsRef.current = Math.max(40, event.data.pixels);
-        const size = measureVideo();
-        if (joinedRef.current) clientRef.current?.updateVideoOptions?.({ viewSizes: { default: size, ribbon: size } });
+        if (splitRef.current) resizeVideo();
         return;
       }
-      if (event.data.type !== "talkly-zoom-layout" || typeof event.data.split !== "boolean") return;
+      if (event.data.type !== "talkly-zoom-layout" || typeof event.data.split !== "boolean" || event.data.split === splitRef.current) return;
       splitRef.current = event.data.split;
       setSplit(splitRef.current);
-      const size = measureVideo();
-      if (joinedRef.current) clientRef.current?.updateVideoOptions?.({ viewSizes: { default: size, ribbon: size } });
+      resizeVideo();
     };
     window.addEventListener("message", configure);
     if (window.parent !== window) window.parent.postMessage({ type: "talkly-zoom-ready", sessionId }, window.location.origin);
     return () => window.removeEventListener("message", configure);
-  }, [sessionId, hostMode, measureVideo]);
+  }, [sessionId, resizeVideo]);
   const startZoom =
     useCallback(async () => {
       if (
@@ -482,7 +492,8 @@ export default function ClassroomZoomEmbed({
             ? ui("Zoom 수업을 시작하는 중...")
             : ui("Zoom 수업실을 여는 중...")
         );
-        const { width: rootWidth, height: videoHeight } = measureVideo();
+        const size = measureVideo();
+        lastVideoSize.current = size;
         ensureCurrent();
         await client.init({
           zoomAppRoot:
@@ -500,11 +511,8 @@ export default function ClassroomZoomEmbed({
               isResizable:
                 false,
               viewSizes: {
-                default: {
-                  width: rootWidth,
-                  height: videoHeight,
-                },
-                ribbon: { width: rootWidth, height: videoHeight },
+                default: size,
+                ribbon: size,
               },
             },
             meetingInfo: [
@@ -557,12 +565,19 @@ export default function ClassroomZoomEmbed({
         };
         const checkShare = () => {
           try {
+            const me = client.getCurrentUser?.();
+            if (hostMode && typeof me?.sharerOn === "boolean") setPresenting(me.sharerOn);
             const attendees = client.getAttendeeslist?.();
-            if (Array.isArray(attendees)) emitShare(attendees.some(person => person.sharerOn === true));
+            if (Array.isArray(attendees)) emitShare(me?.sharerOn === true || attendees.some(person => person.sharerOn === true));
           } catch { /* The SDK can briefly have no participant state while joining/reconnecting. */ }
         };
-        const peerShare = (payload: { action?: string }) => {
+        const peerShare = (payload: { action?: string; userId?: number }) => {
           const action = payload.action?.toLowerCase();
+          if (hostMode && payload.userId != null && (action === "start" || action === "stop")) {
+            try {
+              if (payload.userId === client.getCurrentUser?.()?.userId) setPresenting(action === "start");
+            } catch { /* Participant state can be transient. The next user update rechecks it. */ }
+          }
           if (action === "start") emitShare(true);
           else if (action === "stop") {
             if (client.getAttendeeslist) checkShare(); else emitShare(false);
@@ -582,6 +597,7 @@ export default function ClassroomZoomEmbed({
           client.off?.("user-removed", updateAudio);
           client.off?.("user-removed", checkShare);
           // A retry/unmount must not leave another classroom instance expanded.
+          setPresenting(false);
           if (typeof window.dispatchEvent === "function") emitShare(false);
         };
         setStatus(
@@ -716,17 +732,21 @@ export default function ClassroomZoomEmbed({
   useEffect(() => {
     const root = rootRef.current;
     if (!root || screen !== "joined") return;
-    let timer: ReturnType<typeof setTimeout>;
+    let frame = 0;
     const observer = new ResizeObserver(() => {
-      clearTimeout(timer);
-      timer = setTimeout(() => {
-        const size = measureVideo();
-        clientRef.current?.updateVideoOptions?.({ viewSizes: { default: size, ribbon: size } });
-      }, 150);
+      if (frame) return;
+      frame = window.requestAnimationFrame(() => {
+        frame = 0;
+        resizeVideo();
+      });
     });
     observer.observe(root.parentElement || root);
-    return () => { clearTimeout(timer); observer.disconnect(); };
-  }, [screen, measureVideo]);
+    resizeVideo();
+    return () => {
+      if (frame) window.cancelAnimationFrame(frame);
+      observer.disconnect();
+    };
+  }, [screen, resizeVideo]);
   function retryZoom() {
     if (
       runningRef.current
@@ -864,6 +884,8 @@ export default function ClassroomZoomEmbed({
             ? "Use Zoom's native Video control or More menu."
             : "Zoom 기본 비디오 버튼 또는 더보기 메뉴를 사용해주세요.");
         }
+      } else if (action === "share" || action === "stop-share") {
+        setControlError("Open Zoom’s More menu and choose its screen sharing control. To share a website, select its browser tab.");
       } else {
         setControlError(hostMode
           ? "Use the corresponding control in Zoom's native toolbar or More menu."
@@ -902,8 +924,7 @@ export default function ClassroomZoomEmbed({
       "error";
   return (
     <div lang={hostMode ? "en" : "ko"} className="talkly-zoom-shell" data-host={hostMode ? "true" : "false"} data-sharing={sharing ? "true" : "false"} data-split={split ? "true" : "false"} data-receiving={receiving ? "true" : "false"}>
-      {/* Zoom Meeting SDK owns the audio, camera, screen-share and settings UI.
-          No TALKLY-owned device buttons or diagnostics obscure the lesson. */}
+      {/* Zoom owns the media controls. The teacher shortcut opens Zoom’s share picker. */}
       <div className="talkly-zoom-body">
       {showOverlay && (
         <div
@@ -1099,21 +1120,7 @@ export default function ClassroomZoomEmbed({
           )}
         </div>
       )}
-      <div
-        ref={
-          rootRef
-        }
-        id="talkly-zoom-sdk-root"
-        style={{
-          position: "relative",
-          width:
-            "100%",
-          height:
-            "100%",
-          minHeight:
-            240,
-        }}
-      />
+      <div ref={rootRef} id="talkly-zoom-sdk-root" />
       {!hostMode && (screen === "loading" || screen === "waiting") && (
         <div className="talkly-preclass-overlay">
           <ClassroomDevicePreview />
@@ -1121,6 +1128,14 @@ export default function ClassroomZoomEmbed({
       )}
       {split && !sharing && screen === "joined" && <div className="talkly-share-waiting"><strong>{ui("Shared textbook · 공유 교재")}</strong><p>{ui("Waiting for the teacher to share · 강사의 교재 화면 공유를 기다립니다.")}</p></div>}
       </div>
+      {hostMode && screen === "joined" && (
+        <div className="talkly-zoom-share-shortcut">
+          <button type="button" onClick={() => void nativeAction(presenting ? "stop-share" : "share")}>
+            {presenting ? "Stop sharing" : "Share screen or tab"}
+          </button>
+          {controlError && <small role="status">{controlError}</small>}
+        </div>
+      )}
     </div>
   );
 }

@@ -404,3 +404,52 @@
   .talkly-preclass-preview { padding:5px; }
   .talkly-preclass-video { max-height:38dvh; }
 }
+
+/* Scale the SDK layout as a unit in a narrow camera pane. Keep the host
+   shortcut outside that scaling and keep the student's share viewer full size. */
+.talkly-zoom-shell:not([data-split=true][data-receiving=true]) #talkly-zoom-sdk-root {
+  width: var(--zoom-layout-width, 100%) !important;
+  height: var(--zoom-layout-height, 100%);
+  zoom: var(--zoom-fit-scale, 1);
+}
+.talkly-zoom-shell[data-split=true][data-receiving=true] .talkly-sdk-cameras {
+  flex-basis: var(--zoom-layout-width, var(--video-column));
+  width: var(--zoom-layout-width, var(--video-column)) !important;
+  max-width: var(--zoom-layout-width, var(--video-column));
+  zoom: var(--zoom-fit-scale, 1);
+}
+.talkly-zoom-shell[data-split=true][data-receiving=true] .talkly-sdk-share canvas[aria-label="Screen share"] {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+.talkly-zoom-share-shortcut {
+  order: 1;
+  flex: 0 0 auto;
+  display: grid;
+  gap: 4px;
+  padding: 5px;
+  background: #172033;
+  border-top: 1px solid #42526b;
+}
+.talkly-zoom-share-shortcut button {
+  min-height: 36px;
+  padding: 4px;
+  color: #fff;
+  background: #166534;
+  border: 1px solid #86efac;
+  border-radius: 6px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.talkly-zoom-share-shortcut button:focus-visible { outline: 2px solid #facc15; }
+.talkly-zoom-share-shortcut small { overflow-wrap: anywhere; color: #fde68a; }
+@media (max-width: 640px) {
+  .talkly-zoom-shell[data-split=true][data-receiving=true] .talkly-zoom-body { overflow: auto; }
+  .talkly-zoom-shell[data-split=true][data-receiving=true] .talkly-sdk-cameras {
+    flex: none;
+    height: var(--zoom-layout-height, 240px) !important;
+  }
+}

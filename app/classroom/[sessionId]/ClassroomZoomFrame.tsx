@@ -27,31 +27,49 @@ export default function ClassroomZoomFrame({ sessionId, testStudentMode }: { ses
   }, [sessionId, testStudentMode]);
 
   useEffect(() => {
-    const configure = () => {
-      const stage = frame.current?.closest(".talkly-classroom-stage");
-      frame.current?.contentWindow?.postMessage({ type: "talkly-zoom-layout", sessionId, split: stage?.getAttribute("data-material-mode") === "screen" && stage?.getAttribute("data-sharing") === "true" && stage?.getAttribute("data-presenter") !== "true" }, window.location.origin);
-      const cameraPercent = Number(stage?.getAttribute("data-camera-percent"));
-      if (stage && Number.isFinite(cameraPercent) && cameraPercent >= 10) {
-        frame.current?.contentWindow?.postMessage({
-          type: "talkly-zoom-camera-width",
-          sessionId,
-          pixels: Math.round(stage.getBoundingClientRect().width * cameraPercent / 100),
-        }, window.location.origin);
-      }
-    };
-    const stage = frame.current?.closest(".talkly-classroom-stage");
-    const observer = new MutationObserver(configure);
-    if (stage) observer.observe(stage, { attributes: true, attributeFilter: ["data-material-mode", "data-presenter", "data-sharing", "data-camera-percent"] });
-    frame.current?.addEventListener("load", configure);
     const currentFrame = frame.current;
+    if (!currentFrame) return;
+    const stage = currentFrame.closest(".talkly-classroom-stage");
+    const configure = () => {
+      const split = stage?.getAttribute("data-material-mode") === "screen" &&
+        stage.getAttribute("data-sharing") === "true" &&
+        stage.getAttribute("data-presenter") !== "true";
+      const target = currentFrame.contentWindow;
+      const origin = window.location.origin;
+      if (split && stage) {
+        const columns = window.getComputedStyle(stage).gridTemplateColumns.trim().split(/\s+/);
+        const cameraPercent = Number(stage.getAttribute("data-camera-percent"));
+        // Portrait tablets can stack the classroom in one grid column while
+        // the Zoom frame still has room for its internal camera/share split.
+        const cameraPixels = columns.length > 1 ? Number.parseFloat(columns[0])
+          : stage.getBoundingClientRect().width * cameraPercent / 100;
+        if (Number.isFinite(cameraPixels) && cameraPixels > 0) {
+          target?.postMessage({ type: "talkly-zoom-camera-width", sessionId, pixels: cameraPixels }, origin);
+        }
+      }
+      target?.postMessage({ type: "talkly-zoom-layout", sessionId, split }, origin);
+    };
+    const attributes = new MutationObserver(configure);
+    const dimensions = new ResizeObserver(configure);
+    if (stage) {
+      attributes.observe(stage, { attributes: true, attributeFilter: ["data-material-mode", "data-presenter", "data-sharing", "data-camera-percent", "style"] });
+      dimensions.observe(stage);
+    }
+    currentFrame.addEventListener("load", configure);
     const shareState = (event: MessageEvent) => {
-      if (event.origin === window.location.origin && event.source === frame.current?.contentWindow && event.data?.type === "talkly-zoom-ready" && event.data.sessionId === sessionId) { configure(); return; }
-      if (event.origin !== window.location.origin || event.source !== frame.current?.contentWindow || event.data?.type !== "talkly-zoom-share-state" || event.data.sessionId !== sessionId || typeof event.data.active !== "boolean") return;
+      if (event.origin !== window.location.origin || event.source !== currentFrame.contentWindow || event.data?.sessionId !== sessionId) return;
+      if (event.data.type === "talkly-zoom-ready") { configure(); return; }
+      if (event.data.type !== "talkly-zoom-share-state" || typeof event.data.active !== "boolean") return;
       window.dispatchEvent(new CustomEvent("talkly-zoom-share-state", { detail: { sessionId, active: event.data.active } }));
     };
     window.addEventListener("message", shareState);
-    return () => { observer.disconnect(); currentFrame?.removeEventListener("load", configure); window.removeEventListener("message", shareState); };
-  }, [sessionId]);
+    return () => {
+      attributes.disconnect();
+      dimensions.disconnect();
+      currentFrame.removeEventListener("load", configure);
+      window.removeEventListener("message", shareState);
+    };
+  }, [sessionId, meetingPrepared]);
   const source = `/classroom/${sessionId}/zoom`;
   if (!meetingPrepared) return <div role="status" style={{padding:12,color:"#cbd5e1"}}>Zoom 자동 연결 준비 중…</div>;
   return <iframe ref={frame} className="talkly-zoom-frame" title="Zoom classroom"

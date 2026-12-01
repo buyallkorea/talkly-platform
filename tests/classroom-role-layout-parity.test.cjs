@@ -7,7 +7,7 @@ const read = name => fs.readFileSync(path.join(__dirname, "..", name), "utf8");
 test("teacher uses its own Zoom pane while student Zoom retains the shared-video split", () => {
   const frame = read("app/classroom/[sessionId]/ClassroomZoomFrame.tsx");
   const embed = read("app/classroom/[sessionId]/ClassroomZoomEmbed.tsx");
-  assert.match(frame, /split: stage\?\.getAttribute\("data-material-mode"\) === "screen" && stage\?\.getAttribute\("data-presenter"\) !== "true"/);
+  assert.match(frame, /const split = stage\?\.getAttribute\("data-material-mode"\) === "screen" &&\s*stage\.getAttribute\("data-sharing"\) === "true" &&\s*stage\.getAttribute\("data-presenter"\) !== "true"/);
   assert.match(embed, /splitRef\.current = event\.data\.split;/);
   assert.match(embed, /setReceiving\(active\)/);
 });
