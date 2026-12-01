@@ -61,6 +61,16 @@ export function markZoomLayout(root: HTMLElement) {
   addLayoutClass(video, "talkly-sdk-cameras");
   for (const child of Array.from(row.children)) if (child !== share && child !== video) addLayoutClass(child as HTMLElement, "talkly-sdk-divider");
 }
-export function zoomLayoutSize(width: number, height: number, split: boolean) {
-  return { width: Math.max(240, Math.floor(width)), height: Math.max(180, Math.floor(height - 100)) };
+export function zoomLayoutSize(width: number, height: number) {
+  // Leave space for the widget frame and native toolbar. Fit the whole
+  // widget when the classroom panel is narrower than the compact SDK layout.
+  const layoutWidth = Math.max(360, Math.floor(width));
+  const layoutHeight = Math.max(276, Math.floor(height));
+  return {
+    width: Math.min(1440, layoutWidth - 8),
+    height: Math.min(720, layoutHeight - 96),
+    layoutWidth,
+    layoutHeight,
+    scale: Math.min(1, width / layoutWidth, height / layoutHeight),
+  };
 }

@@ -26,6 +26,15 @@ test('SDK layout adapter marks every sizing wrapper without moving camera/share 
  assert(row.classNames.has('talkly-sdk-row'));assert(share.classNames.has('talkly-sdk-share'));assert(video.classNames.has('talkly-sdk-cameras'));assert(divider.classNames.has('talkly-sdk-divider'));
  assert.equal(canvas.parentElement,canvasWrap);assert.equal(canvasWrap.parentElement,share);assert.equal(video.parentElement,row);
 });
-test('video sizing uses allocated pane dimensions and leaves a wide central share at desktop widths',()=>{
- const api=load('lib/zoom-layout.ts');for(const width of [900,1200,1500]){const size=api.zoomLayoutSize(width,600,true);assert(size.width>=240&&size.width<=320);assert.equal(size.height,500);assert(width-size.width>size.width);}assert.equal(api.zoomLayoutSize(300,450,false).width,300);
+test("Zoom video uses the available space and fits as a unit below the compact SDK width", () => {
+ const { zoomLayoutSize } = load("lib/zoom-layout.ts");
+ for (const [width, height] of [[110, 600], [220, 500], [360, 550], [720, 350], [415, 200]]) {
+  const size = zoomLayoutSize(width, height);
+  assert(Math.abs(size.layoutWidth * size.scale - width) < 1 || Math.abs(size.layoutHeight * size.scale - height) < 1);
+  assert(size.layoutWidth * size.scale <= width + 1e-6);
+  assert(size.layoutHeight * size.scale <= height + 1e-6);
+  assert(size.width < size.layoutWidth);
+  assert(size.height < size.layoutHeight);
+ }
+ assert.equal(zoomLayoutSize(720, 550).scale, 1);
 });

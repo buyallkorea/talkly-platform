@@ -19,8 +19,8 @@ test("student in READY with no active screen share has three genuinely separate 
 test("student Zoom expands into shared material area only when Zoom sharing is actually active", () => {
   const page = read("app/classroom/[sessionId]/page.tsx");
   const frame = read("app/classroom/[sessionId]/ClassroomZoomFrame.tsx");
-  assert.match(frame, /stage\?\.getAttribute\("data-sharing"\) === "true"/);
-  assert.match(frame, /attributeFilter: \["data-material-mode", "data-presenter", "data-sharing", "data-camera-percent"\]/);
+  assert.match(frame, /stage\.getAttribute\("data-sharing"\) === "true"/);
+  assert.match(frame, /attributeFilter: \["data-material-mode", "data-presenter", "data-sharing", "data-camera-percent", "style"\]/);
   assert.match(page, /data-presenter="false"\]\[data-sharing="true"\] > \.talkly-classroom-video/);
   assert.match(page, /grid-column: 1 \/ 3 !important;/);
   assert.match(page, /data-presenter="false"\]\[data-sharing="true"\] > \.talkly-classroom-screen-guide/);

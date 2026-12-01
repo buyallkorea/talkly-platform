@@ -594,12 +594,6 @@ export default function ClassSessionControls({
           font-size: 16px;
         }
 
-        .talkly-session-action-sub {
-          font-size: 13px;
-          font-weight: 700;
-          color: #ffffff;
-        }
-
         .talkly-session-error {
           width: 100%;
           text-align: right;
@@ -617,8 +611,7 @@ export default function ClassSessionControls({
             padding: 0 10px;
           }
 
-          .talkly-session-status-secondary,
-          .talkly-session-action-sub {
+          .talkly-session-status-secondary {
             display: none;
           }
 
@@ -683,8 +676,6 @@ export default function ClassSessionControls({
                   ? "Starting..."
                   : "Start Class"}
               </span>
-
-              <span className="talkly-session-action-sub">{ui("수업 시작")}</span>
             </button>
           )}
 
@@ -706,8 +697,6 @@ export default function ClassSessionControls({
                   ? "Ending..."
                   : "End Class"}
               </span>
-
-              <span className="talkly-session-action-sub">{ui("수업 끝내기")}</span>
             </button>
           )}
 

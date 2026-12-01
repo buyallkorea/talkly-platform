@@ -144,27 +144,6 @@ export default function ClassroomMaterialStage({ sessionId, initialMode, canCont
     finally { busyRef.current = false; if (mounted.current) setBusy(false); }
   }
   const expanded = mode === "screen" || sharing;
-  // Zoom SDK owns video + screen-share nodes inside its iframe. Propagate
-  // the camera column size without remounting/moving media elements.
-  useEffect(() => {
-    const stage = stageRef.current;
-    if (!stage || !expanded) return;
-    const update = () => {
-      const width = stage.getBoundingClientRect().width;
-      const frame = stage.querySelector<HTMLIFrameElement>(".talkly-zoom-frame");
-      frame?.contentWindow?.postMessage({
-        type: "talkly-zoom-camera-width",
-        sessionId,
-        pixels: Math.max(0, Math.floor(width * sharedCameraWidth / 100)),
-      }, window.location.origin);
-    };
-    update();
-    const observer = new ResizeObserver(update);
-    observer.observe(stage);
-    const frame = stage.querySelector<HTMLIFrameElement>(".talkly-zoom-frame");
-    frame?.addEventListener("load", update);
-    return () => { observer.disconnect(); frame?.removeEventListener("load", update); };
-  }, [expanded, sharedCameraWidth, sessionId, desktop]);
   return <>
     <section className="talkly-material-controls" aria-label={canControl ? "Lesson material selection" : "교재"}>
       <div className="talkly-material-mode-label">
